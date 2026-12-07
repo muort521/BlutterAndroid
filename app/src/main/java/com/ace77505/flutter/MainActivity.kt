@@ -31,6 +31,11 @@ import androidx.core.net.toUri
 
 class MainActivity : AppCompatActivity() {
 
+    companion object {
+        /** 进程级标记：只在进程启动时清理一次，避免 Activity 重建（旋转/分屏）误删正在分析的数据 */
+        private var startupCleaned = false
+    }
+
     private lateinit var btnSelectApk: MaterialButton
     private lateinit var btnSelectSoDir: MaterialButton
     private lateinit var cardStatus: MaterialCardView
@@ -42,6 +47,9 @@ class MainActivity : AppCompatActivity() {
     private lateinit var btnShare: MaterialButton
 
     private lateinit var analyzer: FlutterAnalyzer
+
+    /** 启动清理结果（-1 表示本次未清理） */
+    private var startupCleanedCount = -1
 
     private val apkLauncher = registerForActivityResult(
         ActivityResultContracts.OpenDocument()
@@ -60,8 +68,18 @@ class MainActivity : AppCompatActivity() {
         applyWindowInsets()
 
         analyzer = FlutterAnalyzer(this)
+
+        // 每次进程启动：清空 filesDir 下的生成物（input/、out/ 等），避免残留旧 APK/分析结果
+        if (!startupCleaned) {
+            startupCleanedCount = analyzer.resetWorkDir()
+            startupCleaned = true
+        }
+
         setSupportActionBar(findViewById(R.id.toolbar))
         initViews()
+        if (startupCleanedCount >= 0) {
+            log("工作目录: 🧹 已清理 $startupCleanedCount 项（input / out）")
+        }
         showStartupStatus()
     }
 
@@ -138,8 +156,9 @@ class MainActivity : AppCompatActivity() {
     private fun showStartupStatus() {
         val envOk = analyzer.isEnvImported()
         val outDir = analyzer.getOutputDirUri()
+        val outDisplay = outDir?.let { analyzer.extractDisplayPath(Uri.parse(it)) }
         log("内置运行库: ${if (envOk) "✅ 已部署" else "❌ 缺失"}")
-        log("输出目录: ${if (outDir != null) "📂 $outDir" else "❌ 未配置"}")
+        log("输出目录: ${if (outDisplay != null) "📂 $outDisplay" else "❌ 未配置"}")
         log("")
         log("选择 APK 或 SO 目录后点击运行分析")
     }
@@ -252,8 +271,9 @@ class MainActivity : AppCompatActivity() {
         // 日志头部：状态 + 执行命令
         val envOk = analyzer.isEnvImported()
         val outDir = analyzer.getOutputDirUri()
+        val outDisplay = outDir?.let { analyzer.extractDisplayPath(Uri.parse(it)) }
         log("内置运行库: ${if (envOk) "✅ 已部署" else "❌ 缺失"}")
-        log("输出目录: ${if (outDir != null) "📂 $outDir" else "❌ 未配置"}")
+        log("输出目录: ${if (outDisplay != null) "📂 $outDisplay" else "❌ 未配置"}")
         log("")
         log("执行: libblutter_X_X_X.so -i ../input/libapp.so -o ../out")
         log("")

@@ -78,13 +78,15 @@ class SettingsActivity : AppCompatActivity() {
 
     private fun restoreState() {
         val outUri = analyzer.getOutputDirUri()
-        tvOutputDirStatus.text = if (outUri != null) "📂 $outUri" else "未配置"
+        tvOutputDirStatus.text = if (outUri != null)
+            "📂 ${analyzer.extractDisplayPath(Uri.parse(outUri))}" else "未配置"
         switchZipCompress.isChecked = analyzer.isZipCompressionEnabled()
     }
 
     private fun setOutputDir(uri: Uri) {
+        val displayPath = analyzer.extractDisplayPath(uri)
         analyzer.persistOutputDirUri(uri)
-        analyzer.saveOutputDirPrefs(uri.toString(), uri.toString())
-        tvOutputDirStatus.text = "📂 $uri"
+        analyzer.saveOutputDirPrefs(uri.toString(), displayPath)
+        tvOutputDirStatus.text = "📂 $displayPath"
     }
 }

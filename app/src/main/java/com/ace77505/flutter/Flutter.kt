@@ -34,6 +34,15 @@ class FlutterAnalyzer(private val context: Context) {
         private const val KEY_INPUT_FILE_NAME = "input_file_name"
         private const val KEY_LAST_ZIP_URI = "last_zip_uri"
         private const val KEY_ZIP_COMPRESSION = "zip_compression"
+
+        /**
+         * 启动清理只针对本 App 生成的工作目录，不能整目录删 filesDir：
+         * AndroidX ProfileInstaller 会在 filesDir 根下写 `profileInstalled`
+         * 与 `profileinstaller_profileWrittenFor_lastUpdateTime.dat` 作为
+         * Baseline Profile 安装标记；删除它们会导致每次启动都重新注入
+         * profile（额外 dexopt / I/O），有害无益。
+         */
+        private val CLEANABLE_WORK_DIRS = arrayOf("input", "out")
     }
 
     val baseDir: String = context.filesDir.absolutePath
@@ -205,11 +214,23 @@ class FlutterAnalyzer(private val context: Context) {
         }
     }
 
-    /** 从 SAF 树 URI 提取可读路径 */
+    /** 从 SAF 树 URI 提取可读的绝对路径（仅 externalstorage 的 primary 卷可还原） */
     fun extractDisplayPath(uri: Uri): String {
         return try {
             val docId = DocumentsContract.getTreeDocumentId(uri)
-            docId.substringAfter(":").ifBlank { uri.lastPathSegment ?: uri.toString() }
+            when {
+                docId.startsWith("primary:") -> {
+                    val rel = docId.substringAfter("primary:").trim('/')
+                    buildString {
+                        append("/storage/emulated/0")
+                        if (rel.isNotEmpty()) append('/').append(rel)
+                        append('/')
+                    }
+                }
+                else -> docId.substringAfter(":").ifBlank {
+                    uri.lastPathSegment ?: uri.toString()
+                }
+            }
         } catch (_: Exception) {
             uri.lastPathSegment ?: uri.toString()
         }
@@ -380,6 +401,32 @@ class FlutterAnalyzer(private val context: Context) {
             append("⚠ 目标应用可能已混淆，blutter 无法还原其大部分函数（工具能力限制）\n")
             append("⚠ 这不影响产物生成，文件仍照常输出；但反汇编内容可能不完整，请谨慎参考")
         }
+    }
+
+    /**
+     * 启动清理：只删除本 App 的工作目录 input/ 与 out/，并重置输入会话状态。
+     * 不删除 filesDir 根下的 ProfileInstaller 标记文件（profileInstalled、
+     * profileinstaller_profileWrittenFor_lastUpdateTime.dat）；SharedPreferences
+     * 位于 shared_prefs，也不在清理范围内，因此输出目录、ZIP 压缩等设置会保留。
+     *
+     * @return 被删除的工作目录数
+     */
+    fun resetWorkDir(): Int {
+        var removed = 0
+        CLEANABLE_WORK_DIRS.forEach { name ->
+            val dir = File(baseDir, name)
+            if (!dir.exists()) return@forEach
+            runCatching {
+                if (dir.deleteRecursively()) removed++
+            }.onFailure { Log.w("FlutterAnalyzer", "清理失败: ${dir.absolutePath}", it) }
+        }
+        prefs.edit {
+            remove(KEY_INPUT_TYPE)
+                .remove(KEY_INPUT_URI)
+                .remove(KEY_INPUT_FILE_NAME)
+                .remove(KEY_LAST_ZIP_URI)
+        }
+        return removed
     }
 
     /** 获取 native lib 目录（ld-linux 所在目录，非 noexec） */

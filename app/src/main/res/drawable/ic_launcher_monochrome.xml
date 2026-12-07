@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- 放大镜镜框 -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M46,20 A26,26 0 0 1 46,72 A26,26 0 0 1 46,20 Z"
+        android:strokeColor="#000000"
+        android:strokeWidth="6"
+        android:strokeLineCap="round" />
+    <!-- 手柄 -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M66,66 L84,87"
+        android:strokeColor="#000000"
+        android:strokeWidth="7"
+        android:strokeLineCap="round" />
+    <!-- 字母 F -->
+    <path
+        android:fillColor="#000000"
+        android:pathData="M36,30 h24 v9 h-15 v7 h12 v9 h-12 v9 h-9 z" />
+</vector>

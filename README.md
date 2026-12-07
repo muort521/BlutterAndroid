@@ -7,14 +7,15 @@
 > 本项目将其**交叉编译为 Android bionic 版 PIE 可执行文件**，以 `jniLibs` 形式集成进 App，
 > 由 App 在运行时 `execve` 调用（子进程设 `LD_LIBRARY_PATH`）。
 
-**安装即用（开箱即用）**：App 安装包已内置全部 70 个版本的 blutter 可执行文件，
+**安装即用（开箱即用）**：App 安装包已内置全部 76 个版本的 blutter 可执行文件，
 **无需在设备上现场从源码编译**，也**无需配置 chroot / proot / Termux 等容器环境** ——
 安装后直接打开即可分析，全程无 root、无额外依赖。
 
 ## 特性
 
 - **安装即用**：预编译二进制随 App 分发，无需现场编译、无需 chroot / proot 容器，装好即用。
-- **版本覆盖较全**：`libblutter_<版本>.so` 每版本一个，共 70 个。
+- **启动自清理**：每次进程启动自动清空 `files/` 下的 `input/`、`out/` 等生成物，避免旧 APK 与分析结果残留。
+- **版本覆盖较全**：`libblutter_<版本>.so` 每版本一个，共 76 个。
 - **无需 root**：产物放 `jniLibs/arm64-v8a/`，由 PackageManager 提取到可执行目录。
 - **跨平台构建**：Linux / Windows 同一套脚本，Windows 自动切换 NDK toolchain 与命令后缀。
 - **自包含**：Dart SDK 源码、静态库均按需拉取/构建，不进仓库。
