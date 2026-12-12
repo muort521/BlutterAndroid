@@ -129,7 +129,7 @@ python3 build_jnilibs_bionic.py
 
 ## 五、版本支持状态
 
-### 已编译 ✅（共 76 个）
+### 已编译 ✅（共 77 个）
 
 每个版本一个独立 binary（~2.3–2.7MB，strip 后），共享依赖库全版本共用。
 其中 **2.14.x 为 no-analysis 版本**（下称 †），仅 dump 对象池、不做反汇编分析。
@@ -154,7 +154,7 @@ python3 build_jnilibs_bionic.py
 3.12.0  3.12.1  3.12.2
 3.13.0  3.13.1  3.13.2  3.13.3  3.13.4
 3.13.5  3.13.6  3.13.7
-3.14.0  3.14.1  3.14.2
+3.14.0  3.14.1  3.14.2  3.14.3
 ```
 
 † = no-analysis 版本（2.14.x 只有 `InitStaticField` 存根，不支持反汇编分析）
@@ -313,7 +313,7 @@ Dart 3.14.0 随 **Flutter 3.50**（2026-11-11 stable）发布。相对 3.13，3.
 
 ---
 
-### 3.13.5 ~ 3.13.7、3.14.1 / 3.14.2（二进制复用）
+### 3.13.5 ~ 3.13.7、3.14.1 ~ 3.14.3（二进制复用）
 
 这些补丁版本与各自基线版本的 **VM 反序列化代码完全一致**，因此无需重新编译，直接复用基线的 `libblutter_*.so`：
 
@@ -321,6 +321,7 @@ Dart 3.14.0 随 **Flutter 3.50**（2026-11-11 stable）发布。相对 3.13，3.
 |--------|------|--------------------------------------------|------|
 | 3.13.5 / 3.13.6 / 3.13.7 | 3.13.4 | 仅 `runtime/bin/security_context_linux.cc`（Chromium 沙箱，blutter 不编译） | `runtime/vm`、`runtime/include` 逐字节相同，二进制等价 |
 | 3.14.1 / 3.14.2 | 3.14.0 | 仅 `runtime/bin/process_macos.cc`、一个测试文件、`runtime/vm/compiler/backend/il.cc`（编译器 IL，AOT 运行时不用） | `class_id.h` / `stub_code_list.h` / `object.h` / `dart_api.h` 全部相同 |
+| 3.14.3 | 3.14.2 | 仅 `CHANGELOG.md`、`pkg/analysis_server`（LSP 迁移处理器 + 测试）、`tools/VERSION`；**`runtime/` 整个目录逐字节相同** | 二进制完全等价，直接复制 3.14.2 |
 
 > `blutter` 只负责反序列化 AOT 快照和反汇编，不参与编译；快照的版本校验已被
 > `patch_all_snapshot.py` 降级为 warning。故上述复用与重新编译产物在功能上等价。

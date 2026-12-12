@@ -1,13 +1,13 @@
 # BlutterAndroid — App 内集成 Blutter 的 Flutter 逆向工程工具
 
 一个 Android App：在设备本地对 Flutter 应用的 `libapp.so` 做逆向分析
-（反汇编 + 对象池 dump + Frida 脚本生成），支持 **Dart 2.14 ~ 3.14.2** 共 76 个版本。中间部分版本不支持，详细可以看**支持版本**一节。
+（反汇编 + 对象池 dump + Frida 脚本生成），支持 **Dart 2.14 ~ 3.14.3** 共 77 个版本。中间部分版本不支持，详细可以看**支持版本**一节。
 
 > 核心逆向引擎是 [blutter](https://github.com/worawit/blutter)。
 > 本项目将其**交叉编译为 Android bionic 版 PIE 可执行文件**，以 `jniLibs` 形式集成进 App，
 > 由 App 在运行时 `execve` 调用（子进程设 `LD_LIBRARY_PATH`）。
 
-**安装即用（开箱即用）**：App 安装包已内置全部 76 个版本的 blutter 可执行文件，
+**安装即用（开箱即用）**：App 安装包已内置全部 77 个版本的 blutter 可执行文件，
 **无需在设备上现场从源码编译**，也**无需配置 chroot / proot / Termux 等容器环境** ——
 安装后直接打开即可分析，全程无 root、无额外依赖。
 
@@ -15,7 +15,7 @@
 
 - **安装即用**：预编译二进制随 App 分发，无需现场编译、无需 chroot / proot 容器，装好即用。
 - **启动自清理**：每次进程启动自动清空 `files/` 下的 `input/`、`out/` 等生成物，避免旧 APK 与分析结果残留。
-- **版本覆盖较全**：`libblutter_<版本>.so` 每版本一个，共 76 个。
+- **版本覆盖较全**：`libblutter_<版本>.so` 每版本一个，共 77 个。
 - **无需 root**：产物放 `jniLibs/arm64-v8a/`，由 PackageManager 提取到可执行目录。
 - **跨平台构建**：Linux / Windows 同一套脚本，Windows 自动切换 NDK toolchain 与命令后缀。
 - **自包含**：Dart SDK 源码、静态库均按需拉取/构建，不进仓库。
@@ -67,13 +67,13 @@ App 侧集成（SAF 输出目录、`execve` 调用）见 **[BLUTTER_INTEGRATION.
 | 2.15.0 / 2.15.1 | ✅ | |
 | 2.16.0 ~ 2.18.6 | ✅ | |
 | 2.19.6 | ✅ | |
-| 3.4.0 ~ 3.14.2 | ✅ | 含 3.13 移植、3.13.5~3.13.7 / 3.14.x 适配（Dart 3.14 / Flutter 3.50） |
+| 3.4.0 ~ 3.14.3 | ✅ | 含 3.13 移植、3.13.5~3.13.7 / 3.14.x 适配（Dart 3.14 / Flutter 3.50.0~3.50.3） |
 | 3.0.x ~ 3.3.x | ❌ | 见文档「不兼容」 |
 | 2.13.x 及更早 | ❌ | Dart <2.14 无指针压缩，结构性不兼容 |
 
 ## 预编译二进制
 
-App 安装包（APK）**已内置**全部 76 个版本的 `libblutter_*.so`（位于 `jniLibs/arm64-v8a/`），
+App 安装包（APK）**已内置**全部 77 个版本的 `libblutter_*.so`（位于 `jniLibs/arm64-v8a/`），
 因此**安装即可用，无需另行下载**。
 
 本**源码仓库**不含这些体积较大的二进制；如需单独获取（或 `libdartvm*.a` 静态库），
