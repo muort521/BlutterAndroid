@@ -15,8 +15,8 @@ android {
         applicationId = "com.ace77505.flutter"
         minSdk = 21
         targetSdk = 37
-        versionCode = 7
-        versionName = "0.7"
+        versionCode = 8
+        versionName = "0.8"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
